@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Điều Khiển - Game 3D Quấn Dây Thun Trái Cây TikTok Live</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #24304a;
+      --text: #f1f5f9;
+      --dim: #94a3b8;
+      --pink: #fe2c55;
+      --cyan: #25f4ee;
+      --gold: #f59e0b;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 18px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(135deg, #171f33, #111827);
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px;
+    }
+    .header h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    .links-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 8px 13px; font-weight: 700; font-size: 13px;
+      cursor: pointer; color: #fff; background: #2563eb; transition: opacity 0.2s, transform 0.1s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.98); }
+    .btn-pink { background: var(--pink); }
+    .btn-gold { background: linear-gradient(90deg, #d97706, #f59e0b); color: #1a1000; }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-slate { background: #334155; }
+    .btn-danger { background: #dc2626; }
+    .btn-cyan { background: #0891b2; }
+    .btn-sky { background: #0284c7; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .grid { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 16px; }
+    @media (max-width: 940px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card h2 {
+      font-size: 15px; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .status-banner {
+      padding: 10px 12px; border-radius: 10px; background: rgba(148, 163, 184, 0.12);
+      border: 1px solid var(--border); font-size: 13px; font-weight: 600;
+    }
+    .status-banner.online { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+    .status-banner.error { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--dim); font-weight: 600; }
+    .field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
+      background: #0b1020; border: 1px solid var(--border); border-radius: 8px;
+      padding: 8px 10px; color: #fff; font-size: 13px; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--cyan); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--pink); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .copy-box {
+      background: #0b1020; border: 1px dashed var(--cyan); border-radius: 8px; padding: 8px 12px;
+      font-family: Consolas, monospace; font-size: 13px; color: var(--cyan);
+    }
+    .meter-wrap { background: #070a12; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .meter-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .meter-bar { width: 100%; height: 14px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #f59e0b, #fe2c55); transition: width 0.2s ease; }
+    .rules-table { display: flex; flex-direction: column; gap: 6px; }
+    .rule-head, .rule-row {
+      display: grid; grid-template-columns: 34px 1.25fr 60px 66px 104px 82px; gap: 5px; align-items: center;
+    }
+    .rule-head { padding: 0 8px; font-size: 11px; color: var(--dim); font-weight: 700; }
+    .rule-row { background: #0b1020; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+    .rule-row input, .rule-row select {
+      background: #131a2a; border: 1px solid #334155; border-radius: 6px;
+      padding: 5px 5px; color: #fff; font-size: 11.5px; width: 100%;
+    }
+    .donor-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .donor-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; background: #0b1020; border: 1px solid var(--border); border-radius: 8px; font-size: 13px;
+    }
+    .donor-item.top1 { border-color: var(--gold); background: rgba(245, 158, 11, 0.08); }
+    .log-box {
+      height: 240px; overflow-y: auto; background: #070a12; border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px; font-family: Consolas, monospace; font-size: 12px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .log-entry { color: #cbd5e1; }
+    .log-entry.error { color: #f87171; }
+    .log-entry.success { color: #34d399; }
+    .log-entry.vip { color: #fbbf24; font-weight: 700; }
+    .log-entry.gift { color: #fb7185; }
+    .log-entry.warn { color: #fcd34d; }
+    .hint { font-size: 12px; color: var(--dim); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #10b981; color: #052e16; font-weight: 800;
+      padding: 10px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0; transform: translateY(12px); transition: all 0.25s ease; pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .stats-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-box { background: #0b1020; border: 1px solid var(--border); border-radius: 9px; padding: 8px 6px; text-align: center; }
+    .stat-box .val { font-size: 16px; font-weight: 900; color: var(--cyan); }
+    .stat-box .lbl { font-size: 11px; color: var(--dim); }
+    .fruit-btn.active { outline: 2px solid var(--gold); box-shadow: 0 0 12px rgba(245,158,11,0.5); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🍉 BẢNG ĐIỀU KHIỂN — GAME 3D QUẤN DÂY THUN TRÁI CÂY</h1>
+      <div class="links-row">
+        <a class="btn btn-pink" href="/" target="_blank">📺 Mở Màn Hình Game 3D (9:16)</a>
+        <button class="btn btn-slate" id="btn-copy-url">📋 Copy Link Nhúng OBS / LIVE Studio</button>
+      </div>
+    </div>
+
+    <div class="copy-box">
+      Link Browser Source (Khổ 1080×1920): <strong id="game-url-text">http://127.0.0.1:3001/index.html</strong>
+      <span style="color:#94a3b8;">(Đã bỏ bảng quà trên màn hình để bạn tự gắn sticker TikTok)</span>
+    </div>
+
+    <div class="grid">
+      <!-- COT TRAI -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <h2>1. Kết nối TikTok Livestream</h2>
+          <div class="status-banner" id="status-banner">⏳ Đang kết nối tới máy chủ local...</div>
+          <div class="row-2">
+            <div class="field">
+              <label>ID Kênh TikTok đang Live (không cần @)</label>
+              <input type="text" id="input-username" placeholder="vd: tenkenhcuaban" />
+            </div>
+            <div class="field">
+              <label>EulerStream API Key (đã nạp sẵn)</label>
+              <input type="password" id="input-apikey" placeholder="euler_..." />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-green" id="btn-connect">🔌 Kết nối TikTok Live</button>
+            <button class="btn btn-danger" id="btn-disconnect">⏹ Ngắt kết nối</button>
+            <label class="check-row" style="margin-left:auto;">
+              <input type="checkbox" id="chk-show-key" /> Hiện API Key
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Test nhanh &amp; Đổi trái cây</h2>
+          <div class="btn-row">
+            <button class="btn btn-slate" id="btn-sim-cmt">💬 Comment (+1)</button>
+            <button class="btn btn-slate" id="btn-sim-spam-cmt">💬 Spam 4 CMT</button>
+            <button class="btn btn-pink" id="btn-sim-like10">🫰 +10 Tym</button>
+            <button class="btn btn-pink" id="btn-sim-rose">🌹 Hoa Hồng (+5)</button>
+            <button class="btn btn-cyan" id="btn-sim-20">🫰 Nhấp tay (+20)</button>
+            <button class="btn btn-gold" id="btn-sim-vip">👑 Quà VIP (+100)</button>
+            <button class="btn btn-pink" id="btn-sim-rush">🌊 Test Rush (12 Quà)</button>
+            <button class="btn btn-sky" id="btn-sim-minus5">🛡️ Cứu (-5)</button>
+            <button class="btn btn-sky" id="btn-sim-minus20">🧊 Cứu (-20)</button>
+            <button class="btn" id="btn-sim-voice">🔊 Test Giọng Đọc</button>
+            <button class="btn btn-slate" id="btn-sim-filter">🛡️ Test Lọc Tên</button>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <label class="hint">Test quà đổi trái cây trực tiếp (sẽ đọc cảm ơn &amp; biến hình ngay):</label>
+            <div class="btn-row">
+              <button class="btn btn-gold btn-sm" id="btn-sim-next-fruit">⏭️ Quà Đổi trái tiếp theo</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="watermelon">🍉 Dưa Hấu</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="coconut">🥥 Trái Dừa</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="pumpkin">🎃 Bí Ngô</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="pineapple">🍍 Trái Dứa</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="melon">🍈 Dưa Lưới</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="orange">🍊 Trái Cam</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="apple">🍎 Táo Đỏ</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="mango">🥭 Trái Xoài</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="peach">🍑 Trái Đào</button>
+              <button class="btn btn-slate btn-sm fruit-btn" data-fruit="lemon">🍋 Chanh Vàng</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <label class="hint">Chỉnh dây thun nhanh trên trái hiện tại:</label>
+            <div class="btn-row">
+              <button class="btn btn-green btn-sm" data-add="10">+10</button>
+              <button class="btn btn-green btn-sm" data-add="50">+50</button>
+              <button class="btn btn-green btn-sm" data-add="200">+200</button>
+              <button class="btn btn-green btn-sm" data-add="500">+500</button>
+              <button class="btn btn-sky btn-sm" data-add="-20">-20</button>
+              <button class="btn btn-sky btn-sm" data-add="-100">-100</button>
+              <button class="btn btn-danger btn-sm" id="btn-force-burst">💥 Kích NỔ ngay!</button>
+              <button class="btn btn-cyan btn-sm" id="btn-force-reset">🎭 Kéo màn mới</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>3. Luật chơi, Nhạc nền &amp; Quy đổi Quà tặng</h2>
+          <div class="row-2">
+            <label class="check-row"><input type="checkbox" id="set-allowComment" /> Nhận Comment (+thun)</label>
+            <label class="check-row"><input type="checkbox" id="set-allowGift" /> Nhận Quà tặng</label>
+            <label class="check-row"><input type="checkbox" id="set-allowFollow" /> Nhận Follow (+thun)</label>
+            <label class="check-row"><input type="checkbox" id="set-allowLike" /> Nhận Nhấp tay / Tym (0 tốn API)</label>
+            <label class="check-row"><input type="checkbox" id="set-autoWrapEnabled" /> Nhân vật tự lấy thun quấn</label>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Số lần nhấp tay (tym) để thưởng</label>
+              <input type="number" id="set-likesPerTrigger" min="1" max="5000" value="50" />
+            </div>
+            <div class="field">
+              <label>Số dây cộng khi đủ tym</label>
+              <input type="number" id="set-likeBands" min="1" max="500" value="5" />
+            </div>
+            <div class="field">
+              <label>Tiến độ Tym hiện tại</label>
+              <div class="status-banner" id="like-progress-badge" style="padding:7px 10px; font-size:12px;">🫰 0 / 50 → +5 thun</div>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:12px; color:var(--cyan); font-weight:700;">SỐ DÂY THUN ĐỂ NỔ RIÊNG TỪNG TRÁI CÂY (10 trái — tự lưu ngay khi sửa)</label>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+              <div class="field"><label>🍉 Dưa Hấu</label><input type="number" class="fruit-burst-input" id="burst-watermelon" data-fruit="watermelon" min="10" max="20000" step="10" value="1000" /></div>
+              <div class="field"><label>🥥 Trái Dừa</label><input type="number" class="fruit-burst-input" id="burst-coconut" data-fruit="coconut" min="10" max="20000" step="10" value="1200" /></div>
+              <div class="field"><label>🎃 Bí Ngô</label><input type="number" class="fruit-burst-input" id="burst-pumpkin" data-fruit="pumpkin" min="10" max="20000" step="10" value="900" /></div>
+              <div class="field"><label>🍍 Trái Dứa</label><input type="number" class="fruit-burst-input" id="burst-pineapple" data-fruit="pineapple" min="10" max="20000" step="10" value="800" /></div>
+              <div class="field"><label>🍈 Dưa Lưới</label><input type="number" class="fruit-burst-input" id="burst-melon" data-fruit="melon" min="10" max="20000" step="10" value="700" /></div>
+              <div class="field"><label>🍊 Trái Cam</label><input type="number" class="fruit-burst-input" id="burst-orange" data-fruit="orange" min="10" max="20000" step="10" value="550" /></div>
+              <div class="field"><label>🍎 Táo Đỏ</label><input type="number" class="fruit-burst-input" id="burst-apple" data-fruit="apple" min="10" max="20000" step="10" value="600" /></div>
+              <div class="field"><label>🥭 Trái Xoài</label><input type="number" class="fruit-burst-input" id="burst-mango" data-fruit="mango" min="10" max="20000" step="10" value="650" /></div>
+              <div class="field"><label>🍑 Trái Đào</label><input type="number" class="fruit-burst-input" id="burst-peach" data-fruit="peach" min="10" max="20000" step="10" value="500" /></div>
+              <div class="field"><label>🍋 Chanh Vàng</label><input type="number" class="fruit-burst-input" id="burst-lemon" data-fruit="lemon" min="10" max="20000" step="10" value="450" /></div>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Comment (+sợi)</label>
+              <input type="number" id="set-commentBands" min="0" max="50" value="1" />
+            </div>
+            <div class="field">
+              <label>Follow (+sợi)</label>
+              <input type="number" id="set-followBands" min="0" max="50" value="2" />
+            </div>
+          </div>
+
+          <div class="row-3">
+            <div class="field">
+              <label>Tốc độ nhân vật (x)</label>
+              <input type="number" id="set-charSpeed" min="0.5" max="3.0" step="0.1" value="1.0" />
+            </div>
+            <div class="field">
+              <label>Thời gian núp (giây)</label>
+              <input type="number" id="set-autoWrapIntervalSec" min="0.3" max="5" step="0.1" value="1.0" />
+            </div>
+            <div class="field">
+              <label>Khép màn reset (giây)</label>
+              <input type="number" id="set-curtainResetSec" min="1" max="8" step="0.5" value="2" />
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:12px; color:var(--cyan); font-weight:700;">BẢNG QUY ĐỔI QUÀ TẶNG (Chọn Cộng/Trừ dây hoặc Đổi trái cây)</label>
+            <div class="rule-head">
+              <span>Icon</span>
+              <span>Tên</span>
+              <span>Từ xu</span>
+              <span>Đến xu</span>
+              <span>Hành động</span>
+              <span>Giá trị</span>
+            </div>
+            <div class="rules-table" id="gift-rules-container"></div>
+          </div>
+
+          <div class="row-2" style="border-top:1px solid var(--border); padding-top:10px;">
+            <div class="field">
+              <label>Chọn Nhạc Nền Game (7 bản nhạc)</label>
+              <select id="set-bgmTrack">
+                <option value="funny">🎵 Vui nhộn TikTok (Mặc định)</option>
+                <option value="vinahouse">🎧 Remix Quẩy TikTok (Vinahouse)</option>
+                <option value="circus">🤡 Hề Vui Nhộn / Cartoon</option>
+                <option value="tropical">🌴 Nhiệt Đới Đập Dừa (Island)</option>
+                <option value="arcade">🕹️ Game 8-Bit Chiptune</option>
+                <option value="tense">🔥 Hồi hộp Kịch tính</option>
+                <option value="chill">🎸 Chill Lo-fi Nhẹ nhàng</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Âm lượng Nhạc nền (<span id="bgm-vol-label">42%</span>)</label>
+              <input type="range" id="set-bgmVolume" min="0" max="1" step="0.05" value="0.42" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Chọn Giọng đọc Tiếng Việt (4 giọng)</label>
+              <select id="set-voiceStyle">
+                <option value="google">👩 Chị Google Chuẩn (Tự nhiên)</option>
+                <option value="mc">🎤 MC Sôi Động (Nhanh, tươi vui)</option>
+                <option value="sweet">🌸 Nữ Dịu Dàng (Ấm áp, trong trẻo)</option>
+                <option value="chibi">🧸 Chibi Em Bé (Dễ thương, rõ chữ)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Âm lượng Giọng đọc TTS (<span id="voice-vol-label">95%</span>)</label>
+              <input type="range" id="set-voiceVolume" min="0" max="1" step="0.05" value="0.95" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>Âm lượng SFX dây &amp; nổ (<span id="sfx-vol-label">72%</span>)</label>
+              <input type="range" id="set-sfxVolume" min="0" max="1" step="0.05" value="0.72" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button type="button" class="btn btn-cyan" id="btn-preview-voice">🔊 Nghe thử giọng đã chọn</button>
+            </div>
+          </div>
+
+          <div class="row-3">
+            <label class="check-row"><input type="checkbox" id="set-bgmEnabled" /> Bật nhạc nền</label>
+            <label class="check-row"><input type="checkbox" id="set-sfxEnabled" /> Bật SFX</label>
+            <label class="check-row"><input type="checkbox" id="set-voiceEnabled" /> Bật giọng đọc</label>
+          </div>
+
+          <button class="btn btn-green" id="btn-save-settings">💾 Lưu &amp; Áp dụng cấu hình</button>
+        </div>
+      </div>
+
+      <!-- COT PHAI -->
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <h2>4. Trạng thái Hiện Tại</h2>
+          <div class="stats-mini">
+            <div class="stat-box"><div class="val" id="stat-fruit" style="font-size:20px;">🍉</div><div class="lbl">Trái cây</div></div>
+            <div class="stat-box"><div class="val" id="stat-round">#1</div><div class="lbl">Hiệp</div></div>
+            <div class="stat-box"><div class="val" id="stat-exploded" style="color:var(--pink);">0</div><div class="lbl">Đã nổ</div></div>
+            <div class="stat-box"><div class="val" id="stat-phase" style="color:var(--gold); font-size:12px; padding-top:4px;">NÚP TƯỜNG</div><div class="lbl">Nhân vật</div></div>
+          </div>
+          <div class="meter-wrap">
+            <div class="meter-top">
+              <span id="meter-bands">0 / 1000 sợi dây thun</span>
+              <span id="meter-pct" style="color:var(--cyan);">0%</span>
+            </div>
+            <div class="meter-bar"><div class="meter-fill" id="meter-fill"></div></div>
+            <div class="hint" id="meter-winner">Chưa có trái nào nổ trong phiên này.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:8px;">
+            <h2 style="border:none; padding:0;">5. Top Đại Gia Quấn Thun</h2>
+            <button class="btn btn-slate btn-sm" id="btn-clear-donors">Xóa BXH</button>
+          </div>
+          <div class="donor-list" id="donor-list"><div class="hint">Chưa có dữ liệu tặng quà.</div></div>
+        </div>
+
+        <div class="card" style="flex:1;">
+          <h2>6. Nhật ký sự kiện trực tiếp</h2>
+          <div class="log-box" id="log-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã copy!</div>
+  <script src="control.js"></script>
+</body>
+</html>
