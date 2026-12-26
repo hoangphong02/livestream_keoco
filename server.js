@@ -13,6 +13,8 @@ const {
   RoomIdRouteConfig
 } = require('tiktok-live-connector');
 
+const { createTugGame, DEFAULT_TUG_SETTINGS } = require('./tug');
+
 RoomIdRouteConfig.skipFetchRoomIdFromEulerRoute = true;
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -92,7 +94,9 @@ const DEFAULT_SETTINGS = {
   voiceEnabled: true,
   voiceVolume: 0.95,
   voiceStyle: 'google',
-  giftRules: DEFAULT_GIFT_RULES
+  giftRules: DEFAULT_GIFT_RULES,
+  gameMode: 'fruit', // 'fruit' = Quan day thun trai cay | 'tug' = Keo co 2 phe
+  tug: { ...DEFAULT_TUG_SETTINGS }
 };
 
 let settings = loadSettings();
@@ -116,6 +120,8 @@ function loadSettings() {
         ...DEFAULT_FRUIT_BURST_TARGETS,
         ...(saved.fruitBurstTargets && typeof saved.fruitBurstTargets === 'object' ? saved.fruitBurstTargets : {})
       };
+      merged.tug = { ...DEFAULT_TUG_SETTINGS, ...(saved.tug && typeof saved.tug === 'object' ? saved.tug : {}) };
+      if (merged.gameMode !== 'tug') merged.gameMode = 'fruit';
       return merged;
     }
   } catch (err) {
@@ -124,8 +130,13 @@ function loadSettings() {
   return {
     ...DEFAULT_SETTINGS,
     fruitBurstTargets: { ...DEFAULT_FRUIT_BURST_TARGETS },
-    giftRules: DEFAULT_GIFT_RULES.map((r) => ({ ...r }))
+    giftRules: DEFAULT_GIFT_RULES.map((r) => ({ ...r })),
+    tug: { ...DEFAULT_TUG_SETTINGS }
   };
+}
+
+function isTugMode() {
+  return settings.gameMode === 'tug';
 }
 
 function getFruitBurstTarget(fruitType) {
@@ -337,6 +348,10 @@ function startIdleChatterTimer() {
     // NEVER queue idle chatter while another line is actively speaking OR right after another line!
     if (isVoiceBusyNow()) return;
     if (Date.now() - lastVoiceBroadcastAt < 9000) return;
+    if (isTugMode()) {
+      speakVoice(tugGame.idleLine(), 'normal');
+      return;
+    }
     const curType = gameState.fruitType || 'watermelon';
     const nextType = getNextFruitType(curType);
     const fruitName = (FRUIT_INFO[curType] || FRUIT_INFO.watermelon).name;
@@ -471,6 +486,38 @@ function addLog(level, text) {
   if (logs.length > 100) logs.pop();
   console.log(`[${time}] [${level.toUpperCase()}] ${text}`);
   broadcast({ type: 'log', entry });
+}
+
+// Gui giong doc toi dung man hinh game dang chay (trai cay: voice_announce | keo co: tug_voice)
+function speakVoice(text, priority = 'normal') {
+  if (!settings.voiceEnabled || !text) return;
+  lastVoiceBroadcastAt = Date.now();
+  clientVoiceBusy = true;
+  clientVoiceBusySince = Date.now();
+  broadcast({ type: isTugMode() ? 'tug_voice' : 'voice_announce', priority, text });
+}
+
+// === GAME KEO CO 2 PHE ===
+const tugGame = createTugGame({
+  broadcast,
+  addLog,
+  sanitizeName: sanitizeGiftSenderName,
+  getSettings: () => settings,
+  saveSettings,
+  speak: speakVoice
+});
+
+function setGameMode(mode) {
+  const next = mode === 'tug' ? 'tug' : 'fruit';
+  if (settings.gameMode === next) {
+    broadcast({ type: 'game_mode', mode: next });
+    return;
+  }
+  settings.gameMode = next;
+  saveSettings();
+  addLog('success', next === 'tug' ? '🪢 Đã chuyển sang chế độ KÉO CO 2 PHE.' : '🍉 Đã chuyển về chế độ QUẤN DÂY THUN TRÁI CÂY.');
+  broadcast({ type: 'settings', settings });
+  broadcast({ type: 'game_mode', mode: next });
 }
 
 function getTopDonors() {
@@ -775,6 +822,11 @@ async function connectTikTok(rawUsername, rawApiKey) {
       const comment = String(data.content ?? data.comment ?? '').trim();
       if (!comment) return;
       const user = extractUserInfo(data);
+      if (isTugMode()) {
+        addLog('chat', `💬 ${user.nickname}: ${comment}`);
+        tugGame.handleComment(user, comment);
+        return;
+      }
       const delta = Number(settings.commentBands) || 1;
       addLog('chat', `💬 ${user.nickname}: ${comment} (+${delta} thun)`);
       applyBandEvent({ ...user, triggerType: 'comment', deltaBands: delta, icon: '💬', label: `"${comment.slice(0, 32)}"` });
@@ -789,6 +841,10 @@ async function connectTikTok(rawUsername, rawApiKey) {
       if (gift.totalCoins < (Number(settings.minGiftCoins) || 1)) return;
 
       const user = extractUserInfo(data);
+      if (isTugMode()) {
+        tugGame.handleGift(user, gift);
+        return;
+      }
       const rule = matchGiftRule(gift.totalCoins, gift.giftName);
 
       // Kiem tra rule doi trai tiep theo (hoac doi trai cu the)
@@ -843,6 +899,10 @@ async function connectTikTok(rawUsername, rawApiKey) {
     conn.on(WebcastEvent.FOLLOW, (data) => {
       if (!settings.allowFollow) return;
       const user = extractUserInfo(data);
+      if (isTugMode()) {
+        tugGame.handleFollow(user);
+        return;
+      }
       const delta = Number(settings.followBands) || 2;
       addLog('info', `➕ ${user.nickname} đã Follow (+${delta} thun)`);
       applyBandEvent({ ...user, triggerType: 'follow', deltaBands: delta, icon: '❤️', label: 'Follow kênh' });
@@ -852,6 +912,10 @@ async function connectTikTok(rawUsername, rawApiKey) {
       if (!settings.allowLike) return;
       const user = extractUserInfo(data);
       const count = Math.max(1, Number(data.likeCount) || 1);
+      if (isTugMode()) {
+        tugGame.handleLike(user, count);
+        return;
+      }
       handleLikeBurst(count, user);
     });
 
@@ -872,11 +936,12 @@ async function connectTikTok(rawUsername, rawApiKey) {
       clientVoiceBusy = true;
       clientVoiceBusySince = now;
       addLog('info', `👋 ${rawGuestName} đã tham gia Live`);
-      broadcast({
-        type: 'voice_announce',
-        priority: 'normal',
-        text: `Chào ${rawGuestName} đã xem live, chúc anh chị xem live vui vẻ!`
-      });
+      speakVoice(
+        isTugMode()
+          ? `Chào ${rawGuestName}! Chọn phe bằng cách bình luận ${tugGame.publicState().keywords[0]} hoặc ${tugGame.publicState().keywords[1]} nhé!`
+          : `Chào ${rawGuestName} đã xem live, chúc anh chị xem live vui vẻ!`,
+        'normal'
+      );
     });
 
     const state = directRoomId ? await conn.connect(directRoomId) : await conn.connect();
@@ -917,6 +982,8 @@ wss.on('connection', (socket) => {
         likesPerTrigger: Math.max(1, Number(settings.likesPerTrigger) || 50),
         likeBands: Math.max(1, Number(settings.likeBands) || 5)
       },
+      gameMode: settings.gameMode,
+      tugState: tugGame.publicState(),
       logs
     })
   );
@@ -924,7 +991,11 @@ wss.on('connection', (socket) => {
   socket.on('message', async (raw) => {
     try {
       const msg = JSON.parse(raw.toString());
+      if (tugGame.handleWs(msg)) return;
       switch (msg.type) {
+        case 'set_game_mode':
+          setGameMode(msg.mode);
+          break;
         case 'connect_tiktok':
           await connectTikTok(msg.username, msg.apiKey);
           break;
@@ -1221,6 +1292,9 @@ server.listen(PORT, () => {
   console.log('===============================================================');
   console.log(`-> Man hinh Game 3D (9:16 OBS/LIVE Studio): http://localhost:${PORT}`);
   console.log(`-> Bang Dieu Khien Streamer:                http://localhost:${PORT}/control.html`);
+  console.log(`-> Man hinh KEO CO 2 PHE (9:16):            http://localhost:${PORT}/keoco.html`);
+  console.log(`-> Bang Dieu Khien KEO CO:                  http://localhost:${PORT}/keoco-control.html`);
+  console.log(`-> Che do hien tai: ${settings.gameMode === 'tug' ? 'KEO CO' : 'TRAI CAY'}`);
   console.log('===============================================================');
   addLog('success', `Server đã khởi chạy tại cổng ${PORT}. EulerStream API Key: ${settings.apiKey ? 'ĐÃ NẠP' : 'CHƯA CÓ'}`);
 });
