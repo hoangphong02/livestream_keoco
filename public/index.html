@@ -3,64 +3,61 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Quấn Dây Thun Trái Cây - TikTok Live</title>
+  <title>Kéo Co Đại Chiến - TikTok Live</title>
   <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    { "imports": { "three": "/vendor/three/three.module.js" } }
-  </script>
 </head>
 <body>
-  <div class="stage-wrapper" id="stage">
-    <canvas id="three-canvas"></canvas>
-    <div class="juice-screen-flash" id="juice-flash"></div>
-    <div class="popups-layer" id="popups-layer"></div>
+  <div class="stage" id="stage">
+    <canvas id="scene"></canvas>
+    <div class="rush-frame" id="rush-frame"></div>
 
-    <!-- Top HUD (Clean, safe zone; NO right-side gift legend so user adds TikTok stickers!) -->
-    <header class="top-hud">
-      <div class="top-row">
-        <div class="stat-pill" style="margin-left:auto;">
-          <span id="hud-fruit-icon">🍉</span> Hiệp <strong id="hud-round">1</strong> &nbsp;|&nbsp; 💥 Nổ: <strong id="hud-exploded">0</strong>
+    <header class="hud-top">
+      <div class="title">⚔️ KÉO CO ĐẠI CHIẾN ⚔️</div>
+      <div class="score-row">
+        <div class="team-chip t1"><span id="t1-icon">🔥</span><span id="t1-name">ĐỎ</span><b id="t1-wins">0</b></div>
+        <div class="round-chip">
+          <div>HIỆP <b id="round">1</b></div>
+          <div class="timer" id="timer">3:00</div>
         </div>
+        <div class="team-chip t2"><b id="t2-wins">0</b><span id="t2-name">XANH</span><span id="t2-icon">🌊</span></div>
       </div>
-
-      <div class="title-card">
-        <div class="game-title"><span id="hud-title-icon">🍉</span> <span class="grad-text" id="hud-title-text">THỬ THÁCH QUẤN DÂY THUN DƯA HẤU</span></div>
-        <div class="tension-wrap">
-          <div class="tension-meta">
-            <span class="band-counter"><span id="hud-bands">0</span> DÂY</span>
-          </div>
-          <div class="fruit-lineup" id="fruit-lineup"></div>
-        </div>
+      <div class="tug-bar">
+        <div class="tug-fill t1" id="bar-t1"></div>
+        <div class="tug-fill t2" id="bar-t2"></div>
+        <div class="tug-center"></div>
+        <div class="tug-marker" id="bar-marker">🎀</div>
       </div>
+      <div class="power-row">
+        <span class="p1" id="t1-power">0</span>
+        <span class="vs" id="mult-label">LỰC KÉO</span>
+        <span class="p2" id="t2-power">0</span>
+      </div>
+      <div class="join-card" id="join-card"></div>
     </header>
 
-    <!-- Big Gift Thank-You / Fruit Switch Alert Banner -->
-    <div class="gift-alert" id="gift-alert">
-      <div class="gift-alert-title" id="gift-alert-title">👑 ĐẠI GIA TẶNG QUÀ!</div>
-      <div class="gift-alert-sub" id="gift-alert-sub">Cộng thêm +100 sợi dây thun!</div>
+    <div class="rush-banner" id="rush-banner">⚡ GIÂY CUỐI · LỰC KÉO x2 ⚡</div>
+
+    <aside class="side side-left">
+      <div class="side-title t1"><span id="t1-side-name">🔥 ĐỎ</span> · <span id="t1-members">0</span> 👤</div>
+      <div class="top-list" id="t1-top"></div>
+    </aside>
+    <aside class="side side-right">
+      <div class="side-title t2"><span id="t2-side-name">🌊 XANH</span> · <span id="t2-members">0</span> 👤</div>
+      <div class="top-list" id="t2-top"></div>
+    </aside>
+
+    <div class="feed" id="feed"></div>
+
+    <div class="big-alert" id="big-alert">
+      <div class="big-alert-title" id="big-alert-title"></div>
+      <div class="big-alert-sub" id="big-alert-sub"></div>
     </div>
 
-    <!-- Explosion Winner Banner -->
-    <div class="burst-banner" id="burst-banner">
-      <div class="burst-big">💥 BÙM! NỔ TUNG!</div>
-      <div class="burst-sub" id="burst-sub">Chạy không kịp bị văng dơ hết mặt!</div>
-    </div>
-
-    <!-- Bottom Compact HUD (status chip removed; pulsing recent pill elevated into its spot!) -->
-    <footer class="bottom-hud">
-      <div class="recent-pill" id="recent-pill">🫰 Nhấp tay hoặc tặng quà để quấn dây!</div>
-    </footer>
-
-    <!-- Velvet Stage Curtains -->
-    <div class="curtain-overlay" id="curtain-overlay">
-      <div class="curtain-panel curtain-left"></div>
-      <div class="curtain-panel curtain-right"></div>
-      <div class="curtain-valance"></div>
-      <div class="curtain-sign">
-        <div class="curtain-sign-icon" id="curtain-icon">🧹🍉</div>
-        <div class="curtain-sign-title">ĐANG DỌN DẸP &amp; THAY TRÁI MỚI</div>
-        <div class="curtain-sign-sub" id="curtain-countdown">Bắt đầu lại sau 2s...</div>
-      </div>
+    <div class="win-banner" id="win-banner">
+      <div class="win-trophy">🏆</div>
+      <div class="win-title" id="win-title">ĐỘI ĐỎ THẮNG!</div>
+      <div class="win-mvp" id="win-mvp"></div>
+      <div class="win-next" id="win-next"></div>
     </div>
   </div>
 

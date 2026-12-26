@@ -454,6 +454,17 @@ function createTugGame({ broadcast, addLog, sanitizeName, getSettings, saveSetti
     switch (msg.type) {
       case 'tug_update_settings': {
         settings.tug = sanitizeTugSettings(msg.settings, settings.tug);
+        const c = cfg();
+        if (state.phase === 'PLAYING') {
+          if (c.roundSeconds === 0) {
+            state.endsAt = 0;
+            state.finalRush = false;
+            state.multiplier = 1;
+          } else if (!state.endsAt) {
+            resetTimer();
+          }
+          state.pos = Math.max(-c.winPoints, Math.min(c.winPoints, state.pos));
+        }
         saveSettings();
         broadcast({ type: 'settings', settings });
         addLog('info', '💾 Đã lưu cấu hình Kéo co.');
@@ -526,6 +537,13 @@ function createTugGame({ broadcast, addLog, sanitizeName, getSettings, saveSetti
         addLog('vip', '🌊 Test: 10 quà ngẫu nhiên cho cả 2 đội!');
         break;
       }
+      case 'test_voice':
+        speak(
+          `Hiệp ${state.round} Kéo Co Đại Chiến! Bình luận ${k[0]} để vào đội ${teamName(0)}, bình luận ${k[1]} để vào đội ${teamName(1)} nhé cả nhà!`,
+          'high'
+        );
+        addLog('info', '🔊 Đang phát thử giọng đọc Kéo co.');
+        break;
       default: break;
     }
   }

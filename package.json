@@ -1,7 +1,7 @@
 {
-  "name": "game-quan-day-thun-dua-hau-tiktok",
+  "name": "game-keo-co-dai-chien-tiktok",
   "version": "1.0.0",
-  "description": "Game 3D Livestream TikTok - Thu thach Quan Day Thun Dua Hau (Watermelon Rubber Band Challenge)",
+  "description": "Game Livestream TikTok - Keo Co Dai Chien 2 Phe (Tug of War)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
